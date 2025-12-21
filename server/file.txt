@@ -1,0 +1,49 @@
+
+Backend Started today :- 17-12-25
+
+1.
+
+2.
+
+mongodb+srv://bhagatbhutale:Bhagat123@cluster0.qicgiet.mongodb.net/?appName=Cluster0
+bhagatbhutale   Bhagat123
+3.
+
+4.
+
+5.
+
+
+
+  // Update Database cart Items
+  useEffect(() => {
+    const updateCart = async () => {
+      try {
+        const { data } = await axios.post("/api/cart/update", { cartItems });
+        if (!data.success) {
+          toast.error(data.message);
+        }
+      } catch (error) {
+        toast.error(error.message);
+      }
+    };
+
+    if(user) {
+      updateCart()
+    }
+  }, [cartItems]);
+
+-------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
