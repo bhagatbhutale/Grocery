@@ -1,7 +1,7 @@
+import Stripe from "stripe";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
-import Stripe from "stripe"
-import User from "../models/User.js"
+import User from "../models/User.js";
 
 // Place Order COD : /api/order/cod
 export const placeOrderCOD = async (req, res) => {
@@ -33,12 +33,11 @@ export const placeOrderCOD = async (req, res) => {
   }
 };
 
-
 // Place Order Stripe : /api/order/stripe
 export const placeOrderStripe = async (req, res) => {
   try {
     const { userId, items, address } = req.body;
-    const {origin} = req.headers;
+    const { origin } = req.headers;
 
     if (!address || items.length === 0) {
       return res.json({ success: false, message: "Invalid Data" });
@@ -52,9 +51,8 @@ export const placeOrderStripe = async (req, res) => {
       productData.push({
         name: product.name,
         price: product.offerPrice,
-        quantity : item.quantity
-
-      })
+        quantity: item.quantity,
+      });
       return (await acc) + product.offerPrice * item.quantity;
     }, 0);
 
@@ -69,60 +67,63 @@ export const placeOrderStripe = async (req, res) => {
       paymentType: "Online",
     });
 
-    // Stripe Gateway Initialize, 
+    // Stripe Gateway Initialize,
     const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
 
     // create line items for stripe
-    const line_items = productData.map((item)=> {
+    const line_items = productData.map((item) => {
       return {
-        price_data : {
+        price_data: {
           currency: "usd",
           product_data: {
-            name : item.name
+            name: item.name,
           },
-          unit_amount: Math.floor(item.price + item.price * 0.02) * 100
+          unit_amount: Math.floor(item.price + item.price * 0.02) * 100,
         },
-        quantity: item.quantity
-      }
-    })
+        quantity: item.quantity,
+      };
+    });
 
-    // create session 
+    // create session
     const session = await stripeInstance.checkout.sessions.create({
       line_items,
       mode: "payment",
       success_url: `${origin}/loader?next=my-orders`,
-      cancel_url : `${origin}/cart`,
+      cancel_url: `${origin}/cart`,
       metadata: {
         orderId: order._id.toString(),
-        userId
-      }
-    })
+        userId: req.user.id.toString(),
+      },
+    });
 
-    return res.json({ success: true, url:session.url });
+    return res.json({ success: true, url: session.url });
   } catch (error) {
     return res.json({ success: false, message: error.message });
   }
 };
 
 // Stripe Webhook to verify Payments Action : /stripe
+export const stripeWebhooks = async (request, response) => {
+  console.log("🔥 Stripe Webhook HIT");
 
-export const stripeWebhook = async (req, res) => {
   // Stripe Gateway Initialize
    const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-   const sign = request.headers["stripe-signature"];
+   const sig = request.headers["stripe-signature"];
    let event;
 
    try {
     event = stripeInstance.webhooks.constructEvent(
       request.body,
-      sign,
+      sig,
       process.env.STRIPE_WEBHOOK_SECRET
     );
    } catch (error) {
-    response.status(400).send(`Webhook Error: ${error.message}`)
+    console.log("❌ Webhook Signature Error:", error.message);
+    res.status(400).send(`Webhook Error: ${error.message}`)
    }
 
+   console.log("✅ EVENT TYPE:", event.type);
    // handle the Event
    switch (event.type) {
      case "payment_intent.succeeded": {
@@ -154,17 +155,21 @@ export const stripeWebhook = async (req, res) => {
 
       const { orderId} = session.data[0].metadata;
       await Order.findByIdAndDelete(orderId)
+      break;
      }
 
      default:
       console.error(`Unhandled event type ${event.type}`)
        break;
    }
+   console.log("Webhook fired:", event.type);
+
    response.json({received: true})
-
-
-
 }
+
+
+
+
 
 // get orders by User ID : /api/order/user
 
@@ -177,9 +182,9 @@ export const getUserOrders = async (req, res) => {
     })
       .populate("items.product address")
       .sort({ createdAt: -1 });
-      res.json({success: true, orders})
+    res.json({ success: true, orders });
   } catch (error) {
-    res.json({success:false, message: error.message})
+    res.json({ success: false, message: error.message });
   }
 };
 
@@ -190,24 +195,11 @@ export const getAllOrders = async (req, res) => {
       $or: [{ paymentType: "COD" }, { isPaid: true }],
     })
       .populate("items.product address")
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 });
     res.json({ success: true, orders });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
 };
 
-// 
-
-
-
-
-
-
-
-
-
-
-
-
-
+//

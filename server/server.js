@@ -10,22 +10,31 @@ import productRouter from "./routes/productRoute.js";
 import cartRouter from "./routes/cartRoute.js";
 import addressRouter from "./routes/addressRoute.js";
 import orderRouter from "./routes/orderRoute.js";
-import { stripeWebhook } from "./controllers/orderController.js";
+import { stripeWebhooks } from "./controllers/orderController.js";
+
 
 const app = express();
 const port = process.env.PORT || 6001;
 
 await connectDB();
-await connectCloudinary()
+await connectCloudinary();
+
+
 
 // Allowed multiple origins
 const allowedOrigins = ["http://localhost:5173"];
 
 // Stripe Webhook
-app.post("/stripe", express.raw({type: "application/json"}), stripeWebhook)
+app.post(
+  "/stripe",
+  express.raw({ type: "application/json" }),
+  stripeWebhooks
+);
+
 
 // Middlerware configuration
 app.use(express.json());
+app.use(express.urlencoded({extended:true}))
 app.use(cookieParser());
 app.use(
   cors({
@@ -46,6 +55,18 @@ app.use("/api/address", addressRouter)
 app.use("/api/order", orderRouter)
 
 
-app.listen(port, () => {
-  console.log(`Server is Running on http://localhost:${port}`);
-});
+// app.listen(port, () => {
+//    await connectDB();
+// await connectCloudinary()
+//   console.log(`Server is Running on http://localhost:${port}`);
+// });
+
+
+  
+
+  app.listen(port, () => {
+    console.log(`🚀 Server running on port : http://localhost${port}`);
+  });
+
+
+
