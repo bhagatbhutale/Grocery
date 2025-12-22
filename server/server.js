@@ -33,7 +33,7 @@ app.use(
       if (!origin) return callback(null, true);
 
       if (
-        origin === "https://grocery-six-kappa.vercel.app" ||
+        origin === "https://greencart-frontend-two-umber.vercel.app" ||
         origin === "http://localhost:5173"
       ) {
         callback(null, origin);
