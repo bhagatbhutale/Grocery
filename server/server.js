@@ -22,7 +22,10 @@ await connectCloudinary();
 
 
 // Allowed multiple origins
-const allowedOrigins = ["http://localhost:5173"];
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://grocery-six-kappa.vercel.app",
+];
 
 // Stripe Webhook
 app.post(
