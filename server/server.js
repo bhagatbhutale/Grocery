@@ -23,9 +23,25 @@ await connectCloudinary();
 
 // Allowed multiple origins
 const allowedOrigins = [
-  "http://localhost:5173",
   "https://grocery-six-kappa.vercel.app",
+  "http://localhost:5173",
 ];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("CORS not allowed"));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 // Stripe Webhook
 app.post(
@@ -70,6 +86,10 @@ app.use("/api/order", orderRouter)
   app.listen(port, () => {
     console.log(`🚀 Server running on port : http://localhost${port}`);
   });
+
+
+
+
 
 
 
